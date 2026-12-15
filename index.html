@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Ponto IA</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/terminal.css">
+  <link rel="stylesheet" href="/vendor/xterm.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Conversas">
+      <a class="brand" href="/" aria-label="Ponto IA, início">
+        <span class="brand-mark" aria-hidden="true"><span>›</span><i></i></span>
+        <span>Ponto<span class="brand-ai"> IA</span><small>Central local</small></span>
+      </a>
+      <button class="new-chat" type="button"><span aria-hidden="true">+</span> Nova conversa</button>
+      <div class="history">
+        <h2>Conversas</h2>
+        <div id="history-list"></div>
+      </div>
+      <div class="site-links">
+        <h2>Sites oficiais</h2>
+        <a href="https://chatgpt.com/" target="_blank" rel="noreferrer"><span class="glyph codex" aria-hidden="true">◎</span> ChatGPT <span class="external" aria-hidden="true">↗</span></a>
+        <a href="https://claude.ai/" target="_blank" rel="noreferrer"><span class="glyph claude" aria-hidden="true">✳</span> Claude <span class="external" aria-hidden="true">↗</span></a>
+        <a href="https://gemini.google.com/" target="_blank" rel="noreferrer"><span class="glyph gemini" aria-hidden="true">✦</span> Gemini <span class="external" aria-hidden="true">↗</span></a>
+      </div>
+      <div class="local-footer"><span class="led"></span> <span>Histórico neste computador</span></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="show-history" class="mobile-menu" type="button" aria-controls="history-panel" aria-label="Abrir conversas">☰</button>
+        <div class="crumb"><span aria-hidden="true">⌘</span><h1 id="thread-label">Nova conversa</h1></div>
+        <button id="open-window" type="button" class="outline" title="Abrir o terminal em uma janela própria">Modo terminal <span aria-hidden="true">↗</span></button>
+        <button type="button" id="open-connections" class="outline"><span class="led" id="connection-led"></span> Conexões <span id="connection-count"></span></button>
+      </header>
+
+      <section id="terminal-stage" class="terminal-stage" aria-label="Espaço de trabalho do terminal" hidden>
+        <div class="terminal-tools">
+          <span id="layout-hint" hidden>Arraste pelo título. Redimensione pelo canto.</span>
+          <div class="terminal-tool-buttons">
+            <button id="terminal-expand" type="button" class="outline" aria-pressed="false">Expandir terminal</button>
+            <button id="terminal-add" type="button" class="outline"><span aria-hidden="true">+</span> Adicionar</button>
+            <button id="terminal-theme" type="button" class="outline">Aparência</button>
+            <button id="terminal-edit" type="button" class="outline" aria-pressed="false">Editar layout</button>
+          </div>
+        </div>
+        <div class="terminal-viewport"><div id="terminal-canvas" class="terminal-canvas"></div></div>
+      </section>
+
+      <section id="timeline" class="timeline" aria-label="Mensagens">
+        <div id="empty" class="empty">
+          <div class="terminal-art" aria-hidden="true">
+            <span class="orbit-point first"></span><span class="orbit-point second"></span><span class="orbit-point third"></span>
+            <div class="terminal-tile"><span>›</span><i></i></div>
+          </div>
+          <h2><span aria-hidden="true">&gt;_</span> Terminal de IA</h2>
+          <p>Escolha ChatGPT, Claude ou Gemini.<br class="desktop-break"> Use Comparar para enviar a pergunta às três IAs.</p>
+          <div class="suggestions" id="suggestions">
+            <button data-prompt="Me ajude a escrever um e-mail sobre " type="button"><span aria-hidden="true">↗</span> Escrever um e-mail</button>
+            <button data-prompt="Me ajude a planejar " type="button"><span aria-hidden="true">↗</span> Planejar uma ideia</button>
+            <button data-prompt="Me explique, com um exemplo prático, como funciona " type="button"><span aria-hidden="true">↗</span> Entender um assunto</button>
+          </div>
+        </div>
+        <div id="messages" class="messages" hidden></div>
+        <div id="terminal-intro" class="terminal-intro" hidden>
+          <p>ponto-ia <span>~</span></p>
+          <h2>Terminal de IA</h2>
+          <p>Digite uma pergunta ou use <button id="terminal-help" type="button">/ajuda</button>.</p>
+        </div>
+        <div id="terminal-log" class="terminal-log" role="log" hidden></div>
+      </section>
+
+      <div class="compose-area">
+        <form class="composer" id="composer">
+          <div class="picker">
+            <div class="provider-picks" aria-label="Escolher IA">
+              <button class="provider-chip" data-id="codex" type="button" aria-pressed="true"><span class="glyph codex" aria-hidden="true">◎</span> ChatGPT</button>
+              <button class="provider-chip" data-id="claude" type="button" aria-pressed="false"><span class="glyph claude" aria-hidden="true">✳</span> Claude</button>
+              <button class="provider-chip" data-id="gemini" type="button" aria-pressed="false"><span class="glyph gemini" aria-hidden="true">✦</span> Gemini</button>
+            </div>
+            <button type="button" class="compare" id="compare" aria-pressed="false"><span class="compare-icon" aria-hidden="true"></span> Comparar</button>
+          </div>
+          <div class="prompt-line">
+            <span aria-hidden="true">&gt;</span>
+            <label class="sr-only" for="prompt">Sua mensagem</label>
+            <textarea id="prompt" maxlength="12000" rows="2" placeholder="Pergunte ao ChatGPT..." required></textarea>
+          </div>
+          <div class="composer-bottom">
+            <span id="compose-hint" class="compose-hint"></span>
+            <button type="button" class="stop" id="stop" hidden>■ Parar</button>
+            <button type="submit" id="send" class="send" title="Enviar (Enter)" aria-label="Enviar" disabled>↑</button>
+          </div>
+        </form>
+        <div class="compose-footer"><span id="keyboard-hint">Enter para enviar · Shift + Enter para nova linha</span><span>Um contexto por IA</span></div>
+      </div>
+      <div id="notice" role="status" class="notice" hidden></div>
+    </main>
+  </div>
+
+  <dialog id="connections">
+    <div class="dialog-header">
+      <div><h2>Conexões</h2><p>Instale os clientes oficiais e entre com suas contas.</p></div>
+      <form method="dialog"><button class="close" aria-label="Fechar">×</button></form>
+    </div>
+    <div id="provider-list"></div>
+    <div class="dialog-footer">
+      <span id="connection-note" role="status">O login acontece no cliente de cada serviço.</span>
+      <button id="refresh" class="outline" type="button">Atualizar status</button>
+    </div>
+  </dialog>
+  <dialog id="history-panel">
+    <div class="dialog-header">
+      <h2>Conversas</h2>
+      <form method="dialog"><button class="close" aria-label="Fechar">×</button></form>
+    </div>
+    <button class="new-chat" type="button"><span aria-hidden="true">+</span> Nova conversa</button>
+    <div id="mobile-history"></div>
+  </dialog>
+  <dialog id="terminal-dialog" class="terminal-dialog">
+    <div class="dialog-header">
+      <div><h2 id="terminal-dialog-title"></h2></div>
+      <form method="dialog"><button class="close" aria-label="Fechar">×</button></form>
+    </div>
+    <form id="terminal-settings"></form>
+  </dialog>
+</body>
+</html>
